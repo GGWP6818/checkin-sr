@@ -6,11 +6,11 @@ const { createClient } = require('@libsql/client');
 const path = require('path');
 const fs = require('fs');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'checkin-secret-key-change-me';
+const JWT_SECRET = process.env.JWT_SECRET || 'checkin-f91a45d26f6e4cd2';
 const PORT = process.env.PORT || 3000;
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'admin-token-change-me';
-const TURSO_URL = process.env.TURSO_URL || 'libsql://checkin-db-ro01171396290-star.aws-ap-northeast-1.turso.io';
-const TURSO_TOKEN = process.env.TURSO_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJ1VmRObm9JYkVmR2k5S0xqOUZKRkVnIiwib3JnX2lkIjoxMDAwMjAzMDU1fQ.sPS3uPio-lUANEDWkFJ--fs2MwLlC-LWEZ3F3e5uPAc1SgUkj-adZ-kXCnZVkvGusR0HAloN4b4IyfN-KfaUCA';
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'admin-89817dd90ca93e65';
+const TURSO_URL = process.env.TURSO_URL || 'libsql://sr-mrra9z2y-ggwp6818.aws-ap-northeast-1.turso.io';
+const TURSO_TOKEN = process.env.TURSO_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3ODQ0MzQ1ODQsImlkIjoiMDE5Zjc4OTYtZTgwMS03ZjZjLTlhZWUtMDRkMTY3Zjg5YjI5Iiwia2lkIjoibXZGSHVsbnJBbUUwcTdjb1JaM2xnc1pPTkxiUmZWMVluTDdNUjZqc1pjZyIsInJpZCI6IjcxZjdhODIzLThkMzAtNDE0Yi1hNDNkLTg0MDQxMWY3NmNiYyJ9.I9pRi0KGGRISjEW9G9QbjLtO3ooOZ-RmjcmMS3AT5Wpo9YDsHKsXuiQ67p0a8avsOu5n9M4pPo_Qbamks3omCg';
 
 const client = createClient({ url: TURSO_URL, authToken: TURSO_TOKEN });
 

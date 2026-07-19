@@ -6,11 +6,11 @@ const { createClient } = require('@libsql/client');
 const path = require('path');
 const fs = require('fs');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'checkin-f91a45d26f6e4cd2';
+const JWT_SECRET = process.env.JWT_SECRET || 'checkin-secret-key-change-me';
 const PORT = process.env.PORT || 3000;
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'admin-89817dd90ca93e65';
-const TURSO_URL = process.env.TURSO_URL || 'libsql://sr-mrra9z2y-ggwp6818.aws-ap-northeast-1.turso.io';
-const TURSO_TOKEN = process.env.TURSO_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJpYXQiOjE3ODQ0MzQ1ODQsImlkIjoiMDE5Zjc4OTYtZTgwMS03ZjZjLTlhZWUtMDRkMTY3Zjg5YjI5Iiwia2lkIjoibXZGSHVsbnJBbUUwcTdjb1JaM2xnc1pPTkxiUmZWMVluTDdNUjZqc1pjZyIsInJpZCI6IjcxZjdhODIzLThkMzAtNDE0Yi1hNDNkLTg0MDQxMWY3NmNiYyJ9.I9pRi0KGGRISjEW9G9QbjLtO3ooOZ-RmjcmMS3AT5Wpo9YDsHKsXuiQ67p0a8avsOu5n9M4pPo_Qbamks3omCg';
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'admin-token-change-me';
+const TURSO_URL = process.env.TURSO_URL || 'libsql://checkin-db-ro01171396290-star.aws-ap-northeast-1.turso.io';
+const TURSO_TOKEN = process.env.TURSO_TOKEN || 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJ1VmRObm9JYkVmR2k5S0xqOUZKRkVnIiwib3JnX2lkIjoxMDAwMjAzMDU1fQ.sPS3uPio-lUANEDWkFJ--fs2MwLlC-LWEZ3F3e5uPAc1SgUkj-adZ-kXCnZVkvGusR0HAloN4b4IyfN-KfaUCA';
 
 const client = createClient({ url: TURSO_URL, authToken: TURSO_TOKEN });
 
@@ -228,10 +228,10 @@ initDB().then(() => {
     const { code, newPassword } = req.body;
     if (!code || !newPassword) return res.status(400).json({ error: '代号和新密码为必填项' });
     if (newPassword.length < 6) return res.status(400).json({ error: '新密码至少 6 位' });
-    const fullCode = code.startsWith('SR-') ? code : 'SR-' + code.padStart(5, '0');
-    const exists = await getRow('SELECT id FROM users WHERE invite_code = ?', [fullCode]);
+    const resolvedCode = /^\d+$/.test(code) ? 'SR-' + code.padStart(5, '0') : code;
+    const exists = await getRow('SELECT id FROM users WHERE invite_code = ?', [resolvedCode]);
     if (!exists) return res.status(400).json({ error: '该代号尚未注册' });
-    await exec('UPDATE users SET password_hash = ? WHERE invite_code = ?', [bcrypt.hashSync(newPassword, 10), fullCode]);
+    await exec('UPDATE users SET password_hash = ? WHERE invite_code = ?', [bcrypt.hashSync(newPassword, 10), resolvedCode]);
     res.json({ success: true, message: '密码重置成功' });
   });
 
@@ -239,24 +239,24 @@ initDB().then(() => {
     const { code, newPhone } = req.body;
     if (!code || !newPhone) return res.status(400).json({ error: '代号和新手机号为必填项' });
     if (!/^\+60\d{9,10}$/.test(newPhone)) return res.status(400).json({ error: '手机号格式错误，请使用马来西亚格式 +60XXXXXXXXXX' });
-    const fullCode = code.startsWith('SR-') ? code : 'SR-' + code.padStart(5, '0');
-    const exists = await getRow('SELECT id FROM users WHERE invite_code = ?', [fullCode]);
+    const resolvedCode = /^\d+$/.test(code) ? 'SR-' + code.padStart(5, '0') : code;
+    const exists = await getRow('SELECT id FROM users WHERE invite_code = ?', [resolvedCode]);
     if (!exists) return res.status(400).json({ error: '该代号尚未注册' });
-    const existing = await getRow('SELECT id FROM users WHERE phone = ? AND invite_code != ?', [newPhone, fullCode]);
+    const existing = await getRow('SELECT id FROM users WHERE phone = ? AND invite_code != ?', [newPhone, resolvedCode]);
     if (existing) return res.status(400).json({ error: '该手机号已被其他用户使用' });
-    await exec('UPDATE users SET phone = ? WHERE invite_code = ?', [newPhone, fullCode]);
+    await exec('UPDATE users SET phone = ? WHERE invite_code = ?', [newPhone, resolvedCode]);
     res.json({ success: true, message: '手机号更新成功', newPhone });
   });
 
   app.post('/api/admin/delete-user', async (req, res) => {
     const { code } = req.body;
     if (!code) return res.status(400).json({ error: '代号为必填项' });
-    const fullCode = code.startsWith('SR-') ? code : 'SR-' + code.padStart(5, '0');
-    const user = await getRow('SELECT id FROM users WHERE invite_code = ?', [fullCode]);
+    const resolvedCode = /^\d+$/.test(code) ? 'SR-' + code.padStart(5, '0') : code;
+    const user = await getRow('SELECT id FROM users WHERE invite_code = ?', [resolvedCode]);
     if (!user) return res.status(400).json({ error: '该代号尚未注册' });
     await exec('DELETE FROM checkins WHERE user_id = ?', [user.id]);
     await exec('DELETE FROM users WHERE id = ?', [user.id]);
-    await exec("UPDATE invite_codes SET status = 'unused' WHERE code = ?", [fullCode]);
+    await exec("UPDATE invite_codes SET status = 'unused' WHERE code = ?", [resolvedCode]);
     res.json({ success: true, message: '用户已删除，号码和邀请码可重新注册' });
   });
 
@@ -413,3 +413,4 @@ initDB().then(() => {
   console.error('Error stack:', err.stack);
   process.exit(1);
 });
+

@@ -149,6 +149,21 @@ tailwind.config = {
       grid-template-columns: 1fr;
     }
   }
+
+/* ======= Bottom Nav ======= */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+  display: flex; justify-content: center; gap: 16px;
+  padding: 12px 0; padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: #1a1a2e; border-radius: 20px 20px 0 0;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 12px; color: #666; cursor: pointer; padding: 4px 16px;
+  border-radius: 10px; transition: all 0.3s;
+}
+.nav-item.active { color: #00FF00; }
+.nav-icon { font-size: 18px; }
 </style>
 </head>
 <body class="bg-dark-900 text-gray-200 font-sans min-h-screen">
@@ -176,7 +191,7 @@ tailwind.config = {
 </header>
 
 <!-- Main Content -->
-<main class="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12">
+<main class="relative z-10 max-w-6xl mx-auto px-4 py-8 sm:py-12 pb-24">
 
   <!-- Hero Section -->
   <section class="text-center mb-10">
@@ -284,6 +299,11 @@ tailwind.config = {
 
 <!-- Toast Container -->
 <div id="toast-container" class="fixed bottom-8 left-1/2 z-[100] pointer-events-none"></div>
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <div class="nav-item" onclick="window.parent.switchTab('rewards')"><span class="nav-icon">🎁</span>Rewards</div>
+  <div class="nav-item active"><span class="nav-icon">🎰</span>Slot Win Rate</div>
+</div>
 
 <script>
 // ──────────────────────────────────────────────

@@ -174,6 +174,12 @@ initDB().then(() => {
     if (already) return res.status(400).json({ error: '今天已签到' });
     const user = await getRow('SELECT * FROM users WHERE id = ?', [req.userId]);
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    // Reset if missed a day
+    const lastCheckin = await getRow('SELECT checkin_date FROM checkins WHERE user_id = ? ORDER BY checkin_date DESC LIMIT 1', [req.userId]);
+    if (lastCheckin && lastCheckin.checkin_date < yesterday) {
+      await exec('DELETE FROM checkins WHERE user_id = ?', [req.userId]);
+      await exec('UPDATE users SET total_days = 0, day7 = 0, day14 = 0, day21 = 0, day30 = 0 WHERE id = ?', [req.userId]);
+    }
     const yesterdayCheckin = await getRow('SELECT * FROM checkins WHERE user_id = ? AND checkin_date = ?', [req.userId, yesterday]);
     const streakDay = yesterdayCheckin ? yesterdayCheckin.streak_day + 1 : 1;
     const milestones = [7, 14, 21, 30];
@@ -189,6 +195,12 @@ initDB().then(() => {
     const today = new Date().toISOString().slice(0, 10);
     const user = await getRow('SELECT * FROM users WHERE id = ?', [req.userId]);
     const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    // Reset if missed a day
+    const lastCheckin = await getRow('SELECT checkin_date FROM checkins WHERE user_id = ? ORDER BY checkin_date DESC LIMIT 1', [req.userId]);
+    if (lastCheckin && lastCheckin.checkin_date < yesterday) {
+      await exec('DELETE FROM checkins WHERE user_id = ?', [req.userId]);
+      await exec('UPDATE users SET total_days = 0, day7 = 0, day14 = 0, day21 = 0, day30 = 0 WHERE id = ?', [req.userId]);
+    }
     const yesterdayCheckin = await getRow('SELECT * FROM checkins WHERE user_id = ? AND checkin_date = ?', [req.userId, yesterday]);
     const streakDay = yesterdayCheckin ? (yesterdayCheckin.streak_day % 30) + 1 : 1;
     const milestones = [7, 14, 21, 30];

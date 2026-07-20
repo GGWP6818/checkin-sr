@@ -585,7 +585,7 @@ async function loadState() {
   try {
     const data = await apiGet('/api/checkin/status');
     if (!data.success) return;
-    appState.totalDays = data.totalDays;
+    appState.totalDays = data.totalDays || 0;
     appState.checkedToday = data.checkedToday;
     appState.streakDay = data.streakDay;
     appState.milestonesClaimed = data.milestonesClaimed;
@@ -612,7 +612,7 @@ async function doCheckin() {
 
     appState.checkedToday = data.checkedToday;
     appState.streakDay = data.streakDay;
-    appState.totalDays = data.totalDays;
+    appState.totalDays = data.totalDays || 0;
     appState.lastDate = new Date().toISOString().slice(0, 10);
     if (!appState.history.includes(appState.lastDate)) {
       appState.history.push(appState.lastDate);
@@ -777,3 +777,4 @@ setInterval(updateClock, 1000);
 </script>
 </body>
 </html>
+

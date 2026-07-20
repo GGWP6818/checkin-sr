@@ -165,7 +165,7 @@ initDB().then(() => {
     const today = new Date().toISOString().slice(0, 10);
     const todayCheckin = await getRow('SELECT * FROM checkins WHERE user_id = ? AND checkin_date = ?', [req.userId, today]);
     const allCheckins = await getAll('SELECT checkin_date FROM checkins WHERE user_id = ? ORDER BY checkin_date ASC', [req.userId]);
-    res.json({ success: true, totalDays: user.total_days, checkedToday: !!todayCheckin, streakDay: todayCheckin ? todayCheckin.streak_day : 0, milestonesClaimed: { day7: user.day7, day14: user.day14, day21: user.day21, day30: user.day30 }, history: allCheckins.map(c => c.checkin_date), lastDate: allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].checkin_date : null });
+    res.json({ success: true, totalDays: user.total_days || 0, checkedToday: !!todayCheckin, streakDay: todayCheckin ? todayCheckin.streak_day : 0, milestonesClaimed: { day7: user.day7, day14: user.day14, day21: user.day21, day30: user.day30 }, history: allCheckins.map(c => c.checkin_date), lastDate: allCheckins.length > 0 ? allCheckins[allCheckins.length - 1].checkin_date : null });
   });
 
   app.post('/api/checkin', authMiddleware, async (req, res) => {
